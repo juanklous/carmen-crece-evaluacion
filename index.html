@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carmen Crece – Evaluación Capital Semilla</title>
+<style>
+:root{
+  box-sizing:border-box;
+  --bg:#F3F6F4; --surface:#FFFFFF; --surface-2:#EAF0EC; --ink:#14221C; --muted:#586A61; --line:#D8E2DC;
+  --brand:#1B5E46; --brand-ink:#FFFFFF; --brand-soft:#DCEFE5;
+  --soil:#A63D2A; --soil-soft:#F6E1DB; --amber:#8A5A0B; --amber-soft:#F7ECD2;
+  --head:'Avenir Next','Segoe UI',system-ui,-apple-system,'Helvetica Neue',sans-serif;
+  --body:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+  --serif:'Iowan Old Style','Palatino Linotype',Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1613; --surface:#15201B; --surface-2:#1C2B24; --ink:#E7EFEA; --muted:#95A89E; --line:#27382F;
+    --brand:#4FB68A; --brand-ink:#06130E; --brand-soft:#173A2B;
+    --soil:#E58C77; --soil-soft:#3A1F19; --amber:#E2B04A; --amber-soft:#3A2E12;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1613; --surface:#15201B; --surface-2:#1C2B24; --ink:#E7EFEA; --muted:#95A89E; --line:#27382F;
+  --brand:#4FB68A; --brand-ink:#06130E; --brand-soft:#173A2B;
+  --soil:#E58C77; --soil-soft:#3A1F19; --amber:#E2B04A; --amber-soft:#3A2E12;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0;letter-spacing:-.01em}
+h1{font-size:1.5rem}h2{font-size:1.25rem}h3{font-size:1.05rem}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:16px 16px 72px}
+.wrap.narrow{max-width:640px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:2px}
+.brand small{color:var(--muted);font-size:.85rem}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:600;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.chip.ok{background:var(--brand-soft);color:var(--brand);border-color:transparent}
+.chip.warn{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.chip.bad{background:var(--soil-soft);color:var(--soil);border-color:transparent}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px;scrollbar-width:none}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--brand)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.danger{color:var(--soil);border-color:var(--soil)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:.9rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem}
+label.chk{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px}
+label.chk input{width:22px;height:22px}
+input[type=text],input[type=number],input[type=date],input[type=time],textarea,select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;width:100%;min-height:44px}
+textarea{min-height:88px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.notice{border-radius:10px;padding:12px 14px;border:1px solid var(--line);background:var(--surface-2)}
+.notice.warn{background:var(--amber-soft);border-color:transparent}
+.notice.bad{background:var(--soil-soft);border-color:transparent}
+.notice.ok{background:var(--brand-soft);border-color:transparent}
+.plist{display:flex;flex-direction:column;gap:10px}
+.pitem{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.pitem .code{font-family:var(--head);font-weight:700;font-size:1.05rem}
+.sticky-total{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:12px}
+.total-big{font-family:var(--head);font-weight:700;font-size:2.4rem;line-height:1;color:var(--brand)}
+.crit{padding:14px 0;border-bottom:1px solid var(--line)}
+.crit:last-of-type{border-bottom:0}
+.levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+@media (max-width:520px){.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lvl{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 6px;text-align:center;font-size:.82rem;line-height:1.25;min-height:52px}
+.lvl b{display:block;font-size:1.1rem;font-family:var(--head)}
+.lvl[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper input{width:80px;text-align:center;font-weight:700;font-size:1.1rem}
+.stepper button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:1.3rem;font-weight:700}
+.leveltxt{background:var(--surface-2);border-radius:8px;padding:8px 10px;font-size:.88rem;margin-top:8px;color:var(--muted)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pos{font-family:var(--head);font-weight:700;font-size:1.2rem}
+.final{font-family:var(--head);font-weight:700;font-size:1.15rem;color:var(--brand)}
+.role{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:600px){.role{grid-template-columns:1fr}}
+.role button{text-align:left;padding:20px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:6px}
+.role button b{font-family:var(--head);font-size:1.2rem}
+.proj{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:max(24px,env(safe-area-inset-top,0px)) 24px 40px}
+.proj .row1{display:grid;grid-template-columns:70px 1fr auto;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.proj .pos{font-size:2.6rem}
+.proj .name{font-family:var(--head);font-weight:700;font-size:1.7rem}
+.proj .final{font-size:2.4rem}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:99;max-width:92vw;padding:12px 16px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#toast.bad{background:var(--soil);color:#fff}
+.hidden{display:none!important}
+/* acta (pantalla y papel) */
+.acta{background:#fff;color:#111;border:1px solid var(--line);border-radius:4px;padding:32px 36px;font-family:var(--serif);font-size:15px;line-height:1.5}
+.acta h1{font-family:var(--serif);text-align:center;font-size:1.35rem;letter-spacing:.02em;margin-bottom:4px}
+.acta .sub{text-align:center;font-size:1.05rem;margin-bottom:16px}
+.acta h2{font-family:var(--serif);font-size:1.05rem;margin:22px 0 8px;padding-bottom:3px;border-bottom:1px solid #999;break-after:avoid}
+.acta h3{font-family:var(--serif);font-size:.98rem;margin:14px 0 6px;break-after:avoid}
+.acta p{margin:6px 0}
+.acta table{width:100%;font-size:.86rem;border:1px solid #777;margin:6px 0;break-inside:avoid}
+.acta th{background:#E4EBE7;color:#111;border:1px solid #777;padding:5px 7px;white-space:normal}
+.acta td{border:1px solid #999;padding:5px 7px;color:#111}
+.acta .sign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 28px;margin-top:40px}
+.acta .sign div{border-top:1px solid #111;padding-top:4px;font-size:.88rem;text-align:center;break-inside:avoid}
+.acta .foot{margin-top:24px;font-size:.78rem;color:#555}
+@media (max-width:600px){.acta{padding:18px 14px}}
+@media print{
+  body{background:#fff}
+  .noprint,#toast{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .acta{border:0;padding:0}
+  @page{size:A4;margin:16mm}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="toast" class="hidden" role="status"></div>
+
+<script>
+/* ============================================================
+   CARMEN CRECE · Evaluación Capital Semilla (página autónoma)
+   Sin servidor ni base de datos: los datos viven en el navegador
+   y viajan entre organización y jurados como archivo o código.
+   ============================================================ */
+const MOD = [
+  {id:'m1',n:'Problema o necesidad',max:20,d:'Claridad y relevancia del problema que busca solucionar'},
+  {id:'m2',n:'Propuesta de valor',max:20,d:'Qué ofrece y por qué el cliente lo elegiría'},
+  {id:'m3',n:'Viabilidad económica',max:10,d:'Coherencia entre precios, costos, ventas y sostenibilidad'},
+  {id:'m4',n:'Viabilidad técnica/operativa',max:10,d:'Posibilidad real de producir o prestar el servicio'},
+  {id:'m5',n:'Cliente objetivo',max:10,d:'Claridad sobre a quién está dirigida la propuesta'},
+  {id:'m6',n:'Ingresos',max:5,d:'Proyección de crecimiento definida'},
+  {id:'m7',n:'Impacto local',max:15,d:'Contribución a Carmen del Paraná: actividad económica, empleo, servicios, turismo u otros efectos locales'},
+  {id:'m8',n:'Claridad y consistencia de la ficha',max:10,d:'Elementos reflejados de manera correcta y completa'}
+];
+const ORAL = [
+  {id:'o1',n:'Solidez del modelo y propuesta de valor',max:25,lv:[
+    [0,'Insuficiente','No se comprende claramente el negocio, el cliente al que se dirige ni la necesidad que busca resolver'],
+    [10,'Básico','Identifica el producto o servicio, el cliente objetivo y la necesidad que busca atender, aunque la propuesta todavía es general o poco diferenciada'],
+    [20,'Satisfactorio','Presenta un modelo de negocio coherente, define claramente al cliente y explica el problema que resuelve. La propuesta de valor tiene elementos diferenciadores'],
+    [25,'Sobresaliente','Presenta un modelo de negocio completo, coherente y bien fundamentado. Existe una clara relación entre cliente, necesidad, solución, canales e ingresos, y la propuesta de valor es relevante y diferenciada']]},
+  {id:'o2',n:'Viabilidad técnica y comercial',max:20,lv:[
+    [0,'Insuficiente','La propuesta no demuestra que pueda implementarse o comercializarse en las condiciones planteadas'],
+    [8,'Básico','El producto o servicio puede desarrollarse, pero existen aspectos técnicos, operativos o comerciales importantes que aún no están definidos'],
+    [15,'Satisfactorio','La propuesta cuenta con los conocimientos y recursos básicos para implementarse. Identifica clientes, precios y formas de comercialización razonables'],
+    [20,'Sobresaliente','Demuestra capacidad técnica y operativa, conoce su mercado, presenta precios fundamentados, identifica canales de venta y evidencia una demanda real o potencial']]},
+  {id:'o3',n:'Uso pertinente del capital semilla',max:20,lv:[
+    [0,'Insuficiente','No explica cómo utilizará el capital o propone gastos que no se relacionan con el desarrollo del emprendimiento'],
+    [8,'Básico','Identifica en qué utilizará el capital, pero los montos son generales o no están suficientemente justificados'],
+    [15,'Satisfactorio','Presenta un destino claro y coherente del capital, con gastos vinculados a necesidades reales del emprendimiento y montos razonables'],
+    [20,'Sobresaliente','Presenta un presupuesto detallado y justificado. La inversión es estratégica, se ajusta a las condiciones del concurso y permite mejorar, poner en marcha o ampliar concretamente el negocio']]},
+  {id:'o4',n:'Impacto local y potencial de crecimiento',max:15,lv:[
+    [0,'Insuficiente','No se identifica un aporte concreto para la comunidad ni posibilidades claras de crecimiento'],
+    [5,'Básico','El emprendimiento genera algún beneficio económico o social, principalmente para la persona emprendedora y su entorno inmediato'],
+    [10,'Satisfactorio','Contribuye a la economía local mediante empleo, compras locales, turismo, gastronomía, servicios o atención de una necesidad de la comunidad. Presenta posibilidades de crecimiento'],
+    [15,'Sobresaliente','Genera un impacto local relevante y demostrable, fortalece cadenas productivas o sectores estratégicos y presenta posibilidades concretas de expansión, generación de empleo o acceso a nuevos mercados']]},
+  {id:'o5',n:'Compromiso del equipo emprendedor',max:10,lv:[
+    [0,'Insuficiente','No demuestra suficiente conocimiento, organización o compromiso con la propuesta'],
+    [4,'Básico','Demuestra interés y conocimiento general del emprendimiento, aunque todavía presenta debilidades en la organización o distribución de responsabilidades'],
+    [7,'Satisfactorio','Demuestra compromiso, conocimiento del negocio, participación en el proceso formativo y claridad sobre las tareas necesarias para implementar la propuesta'],
+    [10,'Sobresaliente','Evidencia alto compromiso, iniciativa, organización y capacidad de ejecución. El equipo conoce sus funciones y demuestra disposición para sostener y hacer crecer el emprendimiento']]},
+  {id:'o6',n:'Claridad del pitch y respuestas',max:10,lv:[
+    [0,'Insuficiente','La presentación no permite comprender adecuadamente la propuesta o no responde las consultas del jurado'],
+    [4,'Básico','Comunica la idea principal, aunque la presentación es poco ordenada, excede el tiempo o responde parcialmente las preguntas'],
+    [7,'Satisfactorio','Presenta la propuesta de manera clara y ordenada, respeta el tiempo y responde adecuadamente la mayoría de las preguntas'],
+    [10,'Sobresaliente','Realiza una presentación clara, convincente y bien estructurada, utiliza datos relevantes, respeta el tiempo y responde con seguridad y precisión']]}
+];
+const LS_A='cc_admin_v1', LS_J='cc_juez_v1', LS_ROLE='cc_role_v1';
+
+/* ------------------------- utilidades ------------------------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const nowIso=()=>new Date().toISOString();
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const fmtDT=iso=>{try{return new Date(iso).toLocaleString('es-PY',{dateStyle:'short',timeStyle:'short'})}catch{return ''}};
+const fmtFecha=s=>{if(!s)return '';const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(!m)return s;return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('es-PY',{day:'numeric',month:'long',year:'numeric'});};
+function dec(){return A?A.cfg.decimales:2;}
+const fmt=(n,d)=>{if(n==null||isNaN(n))return '–';d=d==null?dec():d;return n.toLocaleString('es-PY',{minimumFractionDigits:d,maximumFractionDigits:d});};
+const round=(n,d)=>{const k=Math.pow(10,d==null?dec():d);return Math.round((n+Number.EPSILON)*k)/k;};
+const rand=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+function h53(str,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
+const propVer=p=>h53(JSON.stringify([p.nombre,p.emprendedor,p.rubro,p.estado,p.comunidad,p.monto,p.docCanvas,p.docPropuesta,p.resumen]));
+const gs=n=>(n==null||n==='')?'':Number(n).toLocaleString('es-PY')+' Gs.';
+let persistOk=true;
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{persistOk=false;}};
+const lsDel=k=>{try{localStorage.removeItem(k);}catch{}};
+let toastT;
+function toast(text,kind){const t=$('#toast');t.textContent=text;t.className=kind==='bad'?'bad':'';clearTimeout(toastT);toastT=setTimeout(()=>t.className='hidden',4500);}
+const label=(j)=>{const names=role==='jurado'?((J&&J.pkg&&J.pkg.jurados)||[]):((A&&A.cfg.jurados)||[]);const n=names[j]||'';return 'Jurado '+(j+1)+(n?' – '+n:'');};
+
+/* ---------- codificación para enlaces / códigos de entrega ---------- */
+const b64u=b=>{let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const r=atob(s),b=new Uint8Array(r.length);for(let i=0;i<r.length;i++)b[i]=r.charCodeAt(i);return b;};
+async function encodePayload(obj){
+  let bytes=new TextEncoder().encode(JSON.stringify(obj)),pre='R.';
+  if(window.CompressionStream){try{const cs=new CompressionStream('deflate-raw');const w=cs.writable.getWriter();w.write(bytes);w.close();bytes=new Uint8Array(await new Response(cs.readable).arrayBuffer());pre='D.';}catch{}}
+  return pre+b64u(bytes);
+}
+async function decodePayload(str){
+  str=String(str).replace(/\s+/g,'');
+  const pre=str.slice(0,2);let bytes=unb64u(str.slice(2));
+  if(pre==='D.'){const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(bytes);w.close();bytes=new Uint8Array(await new Response(ds.readable).arrayBuffer());}
+  else if(pre!=='R.')throw new Error('El código no es válido.');
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function parseAny(text){
+  const t=String(text).trim();
+  if(t.startsWith('{'))return JSON.parse(t);
+  const m=/#p=([^\s]+)/.exec(t);
+  return decodePayload(m?m[1]:t);
+}
+function downloadBlob(name,blob){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+}
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt);return true;}catch{}
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch{}ta.remove();return ok;
+}
+const slug=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
+
+/* ------------------------- estado ------------------------- */
+let A=null,J=null,role=null;
+const UI={tab:'concurso',propEdit:null,modEdit:null,modDraft:null,detail:null,confirm:null,projecting:false,
+  openCode:null,pendingImports:[],reopenFor:null,jTab:'lista',pkgOut:null};
+
+function newAdmin(){return{id:rand(),cfg:{nombre:'Carmen Crece – Capital Semilla 2026',jurados:['','','',''],pesoModelado:60,pesoOral:40,alertaPct:20,decimales:2,clave:''},
+  proposals:[],modelado:{},evals:{},imports:[],cerrado:false,
+  acta:{lugar:'Carmen del Paraná',fecha:todayStr(),hora:'',obs:'',empates:{}},creado:nowIso()};}
+const saveA=()=>lsSet(LS_A,A);
+const saveJ=()=>lsSet(LS_J,J);
+const nextCode=()=>{const n=A.proposals.map(p=>parseInt(String(p.codigo).replace(/\D/g,''))||0);return 'CC-'+String((n.length?Math.max(...n):0)+1).padStart(3,'0');};
+const propByCode=c=>A.proposals.find(p=>p.codigo===c);
+
+/* ------------------------- cálculo ------------------------- */
+const oralTotal=sc=>sum(ORAL.map(c=>Number(sc&&sc[c.id])||0));
+const oralComplete=sc=>ORAL.every(c=>sc&&Number.isInteger(sc[c.id]));
+const modTotal=d=>d&&d.scores?sum(MOD.map(c=>Number(d.scores[c.id])||0)):null;
+const modComplete=d=>!!(d&&d.scores&&MOD.every(c=>Number.isInteger(d.scores[c.id])));
+
+function consolidate(code){
+  const p=propByCode(code);if(!p)return null;
+  const N=A.cfg.jurados.length;
+  const rows=A.cfg.jurados.map((_,j)=>{const e=(A.evals[j]||{})[code];return{j,e,done:!!(e&&e.confirmada&&oralComplete(e.scores))};});
+  const done=rows.filter(r=>r.done);
+  const out={code,p,rows,allDone:N>0&&done.length===N,doneCount:done.length,N};
+  const md=A.modelado[code];out.modComplete=modComplete(md);out.mod100=out.modComplete?modTotal(md):null;
+  if(out.allDone){
+    const totals=done.map(r=>oralTotal(r.e.scores));
+    out.totals=totals;out.oral100=sum(totals)/totals.length;out.critAvg={};out.critSpread={};
+    ORAL.forEach(c=>{const v=done.map(r=>r.e.scores[c.id]);out.critAvg[c.id]=sum(v)/v.length;out.critSpread[c.id]=(Math.max(...v)-Math.min(...v))/c.max*100;});
+    out.spread=Math.max(...totals)-Math.min(...totals);
+    out.alert=out.spread>A.cfg.alertaPct;
+    out.alertCrit=ORAL.filter(c=>out.critSpread[c.id]>A.cfg.alertaPct);
+    out.stale=done.filter(r=>r.e.ver!==propVer(p)).length;
+    if(out.modComplete){out.modPts=out.mod100*A.cfg.pesoModelado/100;out.oralPts=out.oral100*A.cfg.pesoOral/100;out.final=round(out.modPts+out.oralPts);}
+  }
+  return out;
+}
+function ranking(){
+  const d=A.cfg.decimales;
+  const list=A.proposals.map(p=>consolidate(p.codigo)).filter(c=>c&&c.final!=null);
+  list.sort((a,b)=>{
+    if(b.final!==a.final)return b.final-a.final;
+    for(const id of ['o2','o3','o4']){const x=round(b.critAvg[id],d)-round(a.critAvg[id],d);if(x)return x;}
+    return a.code.localeCompare(b.code);
+  });
+  list.forEach((c,i)=>{
+    const prev=list[i-1];
+    const same=prev&&prev.final===c.final&&['o2','o3','o4'].every(id=>round(prev.critAvg[id],d)===round(c.critAvg[id],d));
+    if(same){c.pos=prev.pos;c.tie=true;prev.tie=true;c.tieKey=prev.tieKey;}else{c.pos=i+1;c.tie=false;c.tieKey='t'+c.pos;}
+  });
+  return list;
+}
+const allComplete=()=>A.proposals.length>0&&A.proposals.every(p=>{const c=consolidate(p.codigo);return c.allDone&&c.modComplete;});
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+async function boot(){
+  A=lsGet(LS_A);J=lsGet(LS_J);role=lsGet(LS_ROLE);
+  const m=/#p=([^&\s]+)/.exec(location.hash);
+  if(m){
+    try{const pkg=await decodePayload(m[1]);if(pkg.tipo==='cc-paquete'){role='jurado';lsSet(LS_ROLE,role);await acceptPackage(pkg,true);history.replaceState(null,'',location.pathname+location.search);}}
+    catch(e){toast('El enlace no es válido: '+e.message,'bad');}
+  }
+  render();
+}
+async function acceptPackage(pkg,fromLink){
+  if(J&&J.pkg&&J.pkg.id!==pkg.id&&Object.keys(J.evals||{}).length){
+    if(fromLink){UI.confirm='replace-pkg';UI.pendingPkg=pkg;return;}
+  }
+  if(J&&J.pkg&&J.pkg.id===pkg.id){J.pkg=pkg;}
+  else{J={pkg,me:null,evals:{},drafts:{}};}
+  saveJ();
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function render(){
+  const app=$('#app');if(!app)return;
+  const y=window.scrollY;
+  let html='';
+  if(!role)html=landing();
+  else if(role==='admin'){if(!A){A=newAdmin();saveA();}html=header('Organización')+adminView();}
+  else html=header('Jurado')+judgeView();
+  if(UI.projecting&&A&&A.cerrado)html+=projectionView();
+  app.className='wrap'+(role==='jurado'?' narrow':'');
+  app.innerHTML=html;
+  window.scrollTo(0,y);
+}
+function header(r){
+  return `<div class="top noprint"><div class="brand"><h1>Carmen Crece</h1><small>${esc(role==='admin'&&A?A.cfg.nombre:(J&&J.pkg?J.pkg.nombre:'Capital Semilla'))}</small></div>
+  <div class="row"><span class="chip ok">${r}</span><button class="btn sm" data-act="switch-role">Cambiar</button></div></div>
+  ${persistOk?'':'<div class="notice warn small noprint" style="margin-bottom:12px">Este navegador no permite guardar datos. Si cerrás la página se pierde todo: descargá los archivos antes de salir.</div>'}`;
+}
+function landing(){
+  return `<div class="stack"><div class="top"><div class="brand"><h1>Carmen Crece</h1><small>Evaluación del concurso de Capital Semilla</small></div></div>
+  <div class="role"><button data-act="role" data-role="admin"><b>Organización</b><span class="muted small">Cargo los emprendimientos, armo el paquete para los jurados, recibo sus evaluaciones y genero el acta.</span></button>
+  <button data-act="role" data-role="jurado"><b>Soy jurado</b><span class="muted small">Recibo los emprendimientos, evalúo cada exposición y entrego mis notas a la organización.</span></button></div>
+  <p class="muted small">No hay servidor ni base de datos: la información queda en este navegador y se intercambia por archivo o código. Al terminar se descarga el acta y se reinicia.</p></div>`;
+}
+
+/* ============================================================
+   ORGANIZACIÓN
+   ============================================================ */
+function adminView(){
+  const tabs=[['concurso','1 · Concurso'],['emprendimientos','2 · Emprendimientos'],['jurados','3 · Jurados'],['resultados','4 · Resultados'],['acta','5 · Acta']];
+  const t=tabs.map(x=>`<button role="tab" aria-selected="${UI.tab===x[0]}" data-act="tab" data-tab="${x[0]}">${x[1]}</button>`).join('');
+  let body='';
+  if(UI.tab==='concurso')body=tabConcurso();
+  else if(UI.tab==='emprendimientos')body=tabEmprendimientos();
+  else if(UI.tab==='jurados')body=tabJurados();
+  else if(UI.tab==='resultados')body=tabResultados();
+  else body=tabActa();
+  return `<div class="tabs noprint" role="tablist">${t}</div>${body}`;
+}
+const lockNote=()=>A.cerrado?'<div class="notice warn noprint">Las evaluaciones están cerradas. Para modificar algo hay que reabrirlas en la pestaña Resultados.</div>':'';
+
+/* ---------- 1 · Concurso ---------- */
+function tabConcurso(){
+  const c=A.cfg,dis=A.cerrado?'disabled':'';
+  const jr=c.jurados.map((n,i)=>`<div class="row"><label class="f" style="flex:1">Jurado ${i+1}<input type="text" data-jn="${i}" value="${esc(n)}" placeholder="Nombre y apellido" ${dis}></label>${c.jurados.length>1&&!A.cerrado?`<button class="btn sm danger" data-act="del-jurado" data-i="${i}" style="align-self:flex-end">Quitar</button>`:''}</div>`).join('');
+  return `<div class="stack">${lockNote()}<h2>Datos del concurso</h2>
+  <div class="card stack"><label class="f">Nombre del concurso<input type="text" data-cfg="nombre" value="${esc(c.nombre)}" ${dis}></label>
+  <h3>Jurado</h3>${jr}
+  ${c.jurados.length<12&&!A.cerrado?'<button class="btn sm" data-act="add-jurado" style="align-self:flex-start">Agregar jurado</button>':''}
+  <p class="muted small">Cada jurado entra desde su propio dispositivo y elige su nombre de esta lista. Definí el jurado completo antes de enviar el paquete.</p></div>
+  <div class="card stack"><h3>Ponderaciones y reglas</h3><div class="grid2">
+  <label class="f">Peso del modelado de negocio (%)<input type="number" data-cfg="pesoModelado" min="0" max="100" value="${c.pesoModelado}" ${dis}></label>
+  <label class="f">Peso de la exposición oral (%)<input type="number" data-cfg="pesoOral" min="0" max="100" value="${c.pesoOral}" ${dis}></label>
+  <label class="f">Alerta por diferencia entre jurados (%)<input type="number" data-cfg="alertaPct" min="1" max="100" value="${c.alertaPct}" ${dis}></label>
+  <label class="f">Decimales<input type="number" data-cfg="decimales" min="0" max="4" value="${c.decimales}" ${dis}></label>
+  <label class="f">Clave de reapertura (para que un jurado corrija una nota confirmada)<input type="text" data-cfg="clave" value="${esc(c.clave)}" placeholder="Opcional" ${dis}></label></div>
+  ${c.pesoModelado+c.pesoOral!==100?'<div class="notice bad small">Los pesos deben sumar 100.</div>':''}</div>
+  <div class="card stack"><h3>Respaldo y reinicio</h3>
+  <p class="muted small">Los datos se guardan en este navegador. Descargá un respaldo si vas a cambiar de equipo, y reiniciá cuando termine el concurso.</p>
+  <div class="row"><button class="btn" data-act="backup">Descargar respaldo</button>
+  <label class="btn" style="cursor:pointer">Restaurar respaldo<input type="file" accept=".json,application/json" data-restore class="hidden"></label>
+  ${UI.confirm==='reset'?`<span class="small"><b>Se borra todo.</b></span><button class="btn danger" data-act="reset">Sí, reiniciar</button><button class="btn" data-act="cancel-confirm">No</button>`:`<button class="btn danger" data-act="ask-reset">Reiniciar todo</button>`}</div>
+  ${A.cerrado?'':'<p class="muted small">Antes de reiniciar, descargá el acta (pestaña 5).</p>'}</div></div>`;
+}
+
+/* ---------- 2 · Emprendimientos ---------- */
+function tabEmprendimientos(){
+  if(UI.modEdit)return modForm(UI.modEdit);
+  if(UI.propEdit)return propForm(UI.propEdit);
+  const rows=A.proposals.map(p=>{
+    const ok=p.docCanvas&&p.docPropuesta;
+    const del=UI.confirm==='del:'+p.codigo?`<button class="btn danger sm" data-act="del-prop" data-code="${esc(p.codigo)}">Confirmar</button> <button class="btn sm" data-act="cancel-confirm">No</button>`:`<button class="btn sm" data-act="ask-del" data-code="${esc(p.codigo)}" ${A.cerrado?'disabled':''}>Eliminar</button>`;
+    return `<tr><td><b>${esc(p.codigo)}</b></td><td>${esc(p.nombre)}<br><span class="muted small">${esc(p.emprendedor)} · ${esc(p.rubro)}</span></td>
+    <td>${ok?'<span class="chip ok">Documentos completos</span>':'<span class="chip warn">Faltan documentos</span>'}<br>${modComplete(A.modelado[p.codigo])?`<span class="chip ok" style="margin-top:4px">Modelado ${modTotal(A.modelado[p.codigo])}/100</span>`:'<span class="chip warn" style="margin-top:4px">Modelado sin puntaje</span>'}</td>
+    <td><div class="row"><button class="btn sm" data-act="edit-prop" data-code="${esc(p.codigo)}" ${A.cerrado?'disabled':''}>Editar</button><button class="btn sm" data-act="edit-mod" data-code="${esc(p.codigo)}" ${A.cerrado?'disabled':''}>Puntaje del modelado</button>${del}</div></td></tr>`;
+  }).join('');
+  return `<div class="stack">${lockNote()}<div class="row between"><div><h2>Emprendimientos</h2><p class="muted small">Se cargan de a uno. Cada uno recibe su código y su ficha de evaluación automáticamente.</p></div>
+  <button class="btn primary" data-act="new-prop" ${A.cerrado?'disabled':''}>Cargar emprendimiento</button></div>
+  ${A.proposals.length?`<div class="tablewrap"><table><thead><tr><th>Código</th><th>Emprendimiento</th><th>Estado</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="notice">Todavía no cargaste ningún emprendimiento.</div>'}</div>`;
+}
+function propForm(code){
+  const isNew=code==='new',p=isNew?{estado:'idea de negocio'}:propByCode(code);if(!p)return '';
+  const f=(n,l,req,type)=>`<label class="f">${l}${req?' *':''}<input type="${type||'text'}" name="${n}" value="${esc(p[n]==null?'':p[n])}" ${type==='number'?'min="1" step="1" inputmode="numeric"':''}></label>`;
+  return `<div class="stack"><h2>${isNew?'Nuevo emprendimiento':'Editar '+esc(code)}</h2>
+  <div class="card stack"><div class="chip" style="align-self:flex-start">Código: ${esc(isNew?nextCode():code)}</div>
+  <div class="grid2">${f('nombre','Nombre del emprendimiento',1)}${f('emprendedor','Emprendedor o equipo',1)}${f('rubro','Rubro o actividad',1)}
+  <label class="f">Estado *<select name="estado"><option ${p.estado==='idea de negocio'?'selected':''}>idea de negocio</option><option ${p.estado==='emprendimiento en funcionamiento'?'selected':''}>emprendimiento en funcionamiento</option></select></label>
+  ${f('comunidad','Colegio o comunidad (si corresponde)')}${f('monto','Monto de Capital Semilla solicitado (Gs.)',1,'number')}</div>
+  <div><span class="small" style="font-weight:600">Documentación requerida presentada</span>
+  <label class="chk"><input type="checkbox" name="docCanvas" ${p.docCanvas?'checked':''}> Modelado de Negocio / Canvas</label>
+  <label class="chk"><input type="checkbox" name="docPropuesta" ${p.docPropuesta?'checked':''}> Propuesta de utilización del Capital Semilla y monto solicitado</label></div>
+  <label class="f">Resumen para el jurado (opcional)<textarea name="resumen">${esc(p.resumen||'')}</textarea></label>
+  <div class="row"><button class="btn primary" data-act="save-prop" data-code="${esc(code)}">Guardar</button>${isNew?'<button class="btn" data-act="save-prop" data-again="1" data-code="new">Guardar y cargar otro</button>':''}<button class="btn" data-act="cancel-prop">Cancelar</button></div></div></div>`;
+}
+function modForm(code){
+  const p=propByCode(code);if(!p)return '';
+  const d=UI.modDraft||{scores:{}};const tot=sum(MOD.map(c=>Number(d.scores[c.id])||0));
+  const rows=MOD.map(c=>`<div class="crit"><div class="row between"><h3>${esc(c.n)}</h3><span class="muted small">máx. ${c.max}</span></div><p class="muted small">${esc(c.d)}</p>
+  <div class="stepper" style="margin-top:8px"><input type="number" inputmode="numeric" min="0" max="${c.max}" step="1" value="${Number.isInteger(d.scores[c.id])?d.scores[c.id]:''}" placeholder="–" data-sc="mod" data-id="${c.id}" aria-label="${esc(c.n)}"></div></div>`).join('');
+  return `<div class="stack"><button class="btn sm" data-act="cancel-mod" style="align-self:flex-start">← Emprendimientos</button>
+  <div class="card"><span class="muted small">${esc(code)}</span><h2>${esc(p.nombre)}</h2><p class="muted small">Puntaje oficial del modelado de negocio, con la rúbrica de 100 puntos. Pondera ${A.cfg.pesoModelado}% del total. Los jurados no ven este puntaje.</p></div>
+  <div class="sticky-total"><div class="muted small">Total del modelado</div><div class="total-big" id="mtotal">${tot}<span class="muted" style="font-size:1rem"> / 100</span></div></div>
+  <div class="card">${rows}</div>
+  <label class="f">Notas (opcional)<textarea data-field="modnotas">${esc(d.notas||'')}</textarea></label>
+  <button class="btn primary" data-act="save-mod" data-code="${esc(code)}">Guardar puntaje</button></div>`;
+}
+
+/* ---------- 3 · Jurados (enviar y recibir) ---------- */
+function tabJurados(){
+  const ready=A.proposals.length>0&&A.cfg.jurados.every(n=>n.trim());
+  const miss=!A.proposals.length?'Cargá al menos un emprendimiento.':!A.cfg.jurados.every(n=>n.trim())?'Completá el nombre de todos los jurados en la pestaña 1.':'';
+  const canLink=/^https?:/.test(location.protocol);
+  const st=A.cfg.jurados.map((n,j)=>{
+    const ev=A.evals[j]||{};const n_=Object.values(ev).filter(e=>e.confirmada).length;
+    return `<tr><td>${esc(label(j))}</td><td>${n_} de ${A.proposals.length}</td><td class="muted small">${esc(((A.imports.filter(i=>i.j===j).pop())||{}).ts?fmtDT(A.imports.filter(i=>i.j===j).pop().ts):'Sin entrega')}</td></tr>`;}).join('');
+  const pend=UI.pendingImports.map((it,k)=>`<div class="notice ${it.error?'bad':'warn'} stack"><b>${esc(it.nombre||'Archivo')}</b>
+  ${it.error?`<p class="small">${esc(it.error)}</p><button class="btn sm" data-act="imp-drop" data-k="${k}">Descartar</button>`
+  :`<p class="small">${esc(label(it.j))}: ${it.codes.length} evaluación(es) confirmada(s)${it.ignored?`, ${it.ignored} ignorada(s) por no existir en el concurso`:''}.${it.replaces?` <b>Reemplaza ${it.replaces} evaluación(es) ya importadas.</b>`:''}</p>
+  <div class="row"><button class="btn primary sm" data-act="imp-accept" data-k="${k}">${it.replaces?'Autorizar reemplazo e importar':'Importar'}</button><button class="btn sm" data-act="imp-drop" data-k="${k}">Descartar</button></div>`}</div>`).join('');
+  return `<div class="stack">${lockNote()}
+  <div class="card stack"><h2>Enviar a los jurados</h2>
+  <p class="muted small">Genera el paquete con los emprendimientos y la lista de jurados. No incluye los puntajes del modelado. Si cambiás una ficha después, volvé a enviar el paquete.</p>
+  ${miss?`<div class="notice warn small">${miss}</div>`:''}
+  <div class="row"><button class="btn primary" data-act="pkg-file" ${ready?'':'disabled'}>Descargar paquete</button>
+  <button class="btn" data-act="pkg-code" ${ready?'':'disabled'}>Copiar código</button>
+  <button class="btn" data-act="pkg-link" ${ready&&canLink?'':'disabled'}>Copiar enlace</button></div>
+  ${canLink?'':'<p class="muted small">El enlace funciona cuando la página está publicada en un sitio (por ejemplo en Vercel). Abierta desde un archivo, usá el paquete o el código.</p>'}</div>
+  <div class="card stack"><h2>Recibir evaluaciones</h2>
+  <p class="muted small">Cada jurado te manda su archivo o su código de entrega. Se puede importar varias veces: solo cuentan las evaluaciones confirmadas.</p>
+  ${A.cerrado?'':`<div class="row"><label class="btn primary" style="cursor:pointer">Importar archivos<input type="file" accept=".json,application/json" multiple data-import class="hidden"></label></div>
+  <label class="f">O pegá un código de entrega<textarea id="impcode" placeholder="Pegá aquí el código que te envió el jurado"></textarea></label>
+  <button class="btn" data-act="imp-code" style="align-self:flex-start">Importar código</button>`}
+  ${pend}
+  <div class="tablewrap"><table><thead><tr><th>Jurado</th><th>Confirmadas</th><th>Última entrega</th></tr></thead><tbody>${st}</tbody></table></div></div></div>`;
+}
+async function buildPackage(){
+  return{tipo:'cc-paquete',v:1,id:A.id,nombre:A.cfg.nombre,jurados:A.cfg.jurados.map(n=>n.trim()),claveH:A.cfg.clave?h53(A.cfg.clave):'',ts:nowIso(),
+    proposals:A.proposals.map(p=>({codigo:p.codigo,nombre:p.nombre,emprendedor:p.emprendedor,rubro:p.rubro,estado:p.estado,comunidad:p.comunidad,monto:p.monto,docCanvas:!!p.docCanvas,docPropuesta:!!p.docPropuesta,resumen:p.resumen||'',ver:propVer(p)}))};
+}
+async function readImport(text,nombre){
+  const o=await parseAny(text);
+  if(o.tipo!=='cc-evaluacion')throw new Error('Este archivo no es una evaluación de jurado.');
+  if(o.pkg!==A.id)throw new Error('Esta evaluación pertenece a otro concurso o a un paquete distinto al actual.');
+  if(!(o.juez>=0&&o.juez<A.cfg.jurados.length))throw new Error('El jurado indicado no existe en la lista.');
+  const codes=[];let ignored=0,replaces=0;
+  Object.entries(o.evals||{}).forEach(([code,e])=>{
+    if(!propByCode(code)){ignored++;return;}
+    if(!e.confirmada||!oralComplete(e.scores))return;
+    codes.push(code);if(((A.evals[o.juez]||{})[code]||{}).confirmada)replaces++;
+  });
+  return{nombre,j:o.juez,evals:o.evals,codes,ignored,replaces,ts:o.ts};
+}
+async function queueImport(text,nombre){
+  try{UI.pendingImports.push(await readImport(text,nombre));}
+  catch(e){UI.pendingImports.push({nombre,error:e.message||'No se pudo leer el archivo.'});}
+}
+
+/* ---------- 4 · Resultados ---------- */
+function statusChip(r){
+  if(!r.e)return '<span class="chip">–</span>';
+  return r.done?'<span class="chip ok">Confirmó</span>':'<span class="chip warn">Incompleta</span>';
+}
+function tabResultados(){
+  if(!A.proposals.length)return '<div class="notice">Cargá los emprendimientos para empezar.</div>';
+  const cons=A.proposals.map(p=>consolidate(p.codigo));
+  const head=A.cfg.jurados.map((_,j)=>`<th>${esc(label(j))}</th>`).join('');
+  const rows=cons.map(c=>{
+    const cells=c.rows.map(r=>`<td>${statusChip(r)}</td>`).join('');
+    const act=c.allDone?`<button class="btn sm" data-act="detail" data-code="${esc(c.code)}">Ver consolidado</button>${c.alert?' <span class="chip bad">Diferencia entre jurados</span>':''}`:'<span class="muted small">Esperando jurados</span>';
+    return `<tr><td><b>${esc(c.code)}</b><br><span class="muted small">${esc(c.p.nombre)}</span></td><td>${c.modComplete?'<span class="chip ok">Cargado</span>':'<span class="chip warn">Falta</span>'}</td>${cells}<td>${act}</td></tr>`;
+  }).join('');
+  const ready=allComplete();
+  const closeBox=A.cerrado
+    ?(UI.confirm==='reopen'?`<div class="notice warn row"><b class="small">¿Reabrir las evaluaciones? El ranking y el acta se bloquean de nuevo.</b><button class="btn danger sm" data-act="reopen">Sí, reabrir</button><button class="btn sm" data-act="cancel-confirm">No</button></div>`:`<div class="row noprint"><span class="chip ok">Evaluaciones cerradas</span><button class="btn sm" data-act="ask-reopen">Reabrir</button></div>`)
+    :(UI.confirm==='close'?`<div class="notice warn stack"><p><b>Al cerrar, ya no se pueden importar ni editar notas.</b> ¿Cerrar todas las evaluaciones?</p><div class="row"><button class="btn primary" data-act="close-all">Sí, cerrar</button><button class="btn" data-act="cancel-confirm">No</button></div></div>`:`<button class="btn primary" data-act="ask-close" ${ready?'':'disabled'} style="align-self:flex-start">Cerrar evaluaciones</button>${ready?'':'<p class="muted small">Se habilita cuando todos los jurados confirmaron todos los emprendimientos y el modelado está cargado en todos.</p>'}`);
+  return `<div class="stack"><div><h2>Avance</h2><p class="muted small">Las notas de cada jurado solo se ven cuando todos los jurados confirmaron esa propuesta.</p></div>
+  <div class="tablewrap"><table><thead><tr><th>Emprendimiento</th><th>Modelado</th>${head}<th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  ${UI.detail&&propByCode(UI.detail)?detailView(UI.detail):''}
+  ${closeBox}${rankingBlock()}</div>`;
+}
+function detailView(code){
+  const c=consolidate(code);if(!c.allDone)return '';
+  const per=c.rows.map(r=>`<tr><td>${esc(label(r.j))}</td>${ORAL.map(o=>`<td class="num">${r.e.scores[o.id]}</td>`).join('')}<td class="num"><b>${oralTotal(r.e.scores)}</b></td><td class="small">${esc(r.e.obs||'')}</td></tr>`).join('');
+  const avg=`<tr><td><b>Promedio</b></td>${ORAL.map(o=>`<td class="num">${fmt(c.critAvg[o.id])}</td>`).join('')}<td class="num"><b>${fmt(c.oral100)}</b></td><td></td></tr>`;
+  const al=c.alert||c.alertCrit.length?`<div class="notice bad"><b>Alerta de diferencia entre jurados (umbral ${A.cfg.alertaPct}%).</b> ${c.alert?`Los totales difieren ${fmt(c.spread,0)} puntos sobre 100. `:''}${c.alertCrit.length?'Criterios con diferencia alta: '+c.alertCrit.map(x=>esc(x.n)).join(', ')+'. ':''}Las notas no se modifican; conviene revisarlas con el jurado antes de cerrar.</div>`:'';
+  const stale=c.stale?`<div class="notice warn">${c.stale} jurado(s) evaluaron una versión anterior de la ficha. Revisá que la ficha actual sea la correcta.</div>`:'';
+  const calc=c.final!=null?`<div class="row"><div>Modelado: ${fmt(c.mod100)}/100 × ${A.cfg.pesoModelado}% = <b>${fmt(c.modPts)}</b></div><div>Exposición: ${fmt(c.oral100)}/100 × ${A.cfg.pesoOral}% = <b>${fmt(c.oralPts)}</b></div><div class="final">Final: ${fmt(c.final)} / 100</div></div>`:'<div class="notice warn">Falta cargar el puntaje del modelado de este emprendimiento.</div>';
+  return `<div class="card stack"><div class="row between"><h2>${esc(code)} · ${esc(c.p.nombre)}</h2><button class="btn sm" data-act="detail-close">Cerrar detalle</button></div>${al}${stale}
+  <div class="tablewrap"><table><thead><tr><th>Jurado</th>${ORAL.map((o,i)=>`<th class="num" title="${esc(o.n)}">C${i+1}<br><span class="muted small" style="font-weight:400">/${o.max}</span></th>`).join('')}<th class="num">Total</th><th>Observaciones</th></tr></thead><tbody>${per}${avg}</tbody></table></div>
+  <p class="muted small">C1 Solidez · C2 Viabilidad · C3 Uso del capital · C4 Impacto local · C5 Compromiso · C6 Pitch.</p>${calc}</div>`;
+}
+function rankingBlock(){
+  const done=A.proposals.filter(p=>{const c=consolidate(p.codigo);return c.allDone&&c.modComplete;}).length;
+  if(!A.cerrado)return `<div class="card"><div class="row"><span class="chip warn">Bloqueado</span><div><h3>Ranking final</h3><p class="muted small">Se muestra al cerrar todas las evaluaciones (${done} de ${A.proposals.length} propuestas completas).</p></div></div></div>`;
+  const list=ranking();const tie=list.some(c=>c.tie);
+  const rows=list.map(c=>`<tr><td class="pos">${c.pos}</td><td><b>${esc(c.code)}</b> · ${esc(c.p.nombre)}<br><span class="muted small">${esc(c.p.emprendedor)}</span></td><td class="num">${fmt(c.modPts)}</td><td class="num">${fmt(c.oralPts)}</td><td class="num final">${fmt(c.final)}</td><td>${c.tie?'<span class="chip bad">Empate: decide el jurado en acta</span>':''}</td></tr>`).join('');
+  return `<div class="stack"><div class="row between"><h2>Ranking final</h2><div class="row noprint"><button class="btn sm primary" data-act="project">Proyectar en pantalla</button><button class="btn sm" data-act="tab" data-tab="acta">Ir al acta</button></div></div>
+  ${tie?'<div class="notice warn">Hay empates tras aplicar el desempate (viabilidad, uso del capital, impacto local). Se resuelven por decisión del jurado y quedan asentados en el acta.</div>':''}
+  <div class="tablewrap"><table><thead><tr><th>Pos.</th><th>Emprendimiento</th><th class="num">Modelado (${A.cfg.pesoModelado})</th><th class="num">Exposición (${A.cfg.pesoOral})</th><th class="num">Final</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function projectionView(){
+  const rows=ranking().map(c=>`<div class="row1"><div class="pos">${c.pos}</div><div><div class="name">${esc(c.p.nombre)}</div><div class="muted">${esc(c.code)} · ${esc(c.p.emprendedor)}${c.tie?' · empate, decide el jurado':''}</div></div><div class="final">${fmt(c.final)}</div></div>`).join('');
+  return `<div class="proj" role="dialog" aria-label="Resultados"><div class="row between"><div><h1>${esc(A.cfg.nombre)}</h1><p class="muted">Resultados finales</p></div><button class="btn" data-act="project-close">Cerrar</button></div>${rows}</div>`;
+}
+
+/* ============================================================
+   5 · ACTA
+   ============================================================ */
+function tabActa(){
+  if(!A.cerrado)return `<div class="card"><div class="row"><span class="chip warn">Bloqueado</span><div><h3>Acta</h3><p class="muted small">El acta se genera cuando se cierran todas las evaluaciones (pestaña 4).</p></div></div></div>`;
+  const a=A.acta,rk=ranking();
+  const ties={};rk.filter(c=>c.tie).forEach(c=>{(ties[c.tieKey]=ties[c.tieKey]||[]).push(c);});
+  const tieInputs=Object.entries(ties).map(([k,g])=>`<label class="f">Empate en el puesto ${g[0].pos} (${g.map(x=>esc(x.code)).join(', ')}): decisión del jurado<textarea data-acta-tie="${esc(k)}" placeholder="Escribí la decisión y su fundamento">${esc(a.empates[k]||'')}</textarea></label>`).join('');
+  return `<div class="stack"><div class="card stack noprint"><h2>Datos del acta</h2><div class="grid2">
+  <label class="f">Lugar<input type="text" data-acta="lugar" value="${esc(a.lugar)}"></label>
+  <label class="f">Fecha<input type="date" data-acta="fecha" value="${esc(a.fecha)}"></label>
+  <label class="f">Hora (opcional)<input type="time" data-acta="hora" value="${esc(a.hora)}"></label></div>
+  ${tieInputs}
+  <label class="f">Observaciones generales (opcional)<textarea data-acta="obs">${esc(a.obs)}</textarea></label>
+  <div class="row"><button class="btn primary" data-act="dl-docx">Descargar Word</button><button class="btn primary" data-act="dl-xlsx">Descargar Excel</button><button class="btn primary" data-act="dl-pdf">Guardar como PDF</button></div>
+  <p class="muted small">El PDF se genera desde el cuadro de impresión del navegador: elegí "Guardar como PDF" como destino. Al terminar, reiniciá el concurso en la pestaña 1.</p></div>
+  <div class="acta" id="actadoc">${actaHTML(actaModel())}</div></div>`;
+}
+function actaModel(){
+  const c=A.cfg,a=A.acta,rk=ranking(),N=c.jurados.length,B=[];
+  B.push({t:'title',x:'ACTA DE EVALUACIÓN Y SELECCIÓN'});
+  B.push({t:'sub',x:c.nombre});
+  B.push({t:'p',x:`Lugar y fecha: ${a.lugar||'—'}, ${fmtFecha(a.fecha)||'—'}${a.hora?', '+a.hora+' h':''}.`});
+  B.push({t:'p',x:`Se deja constancia de la evaluación de ${A.proposals.length} emprendimiento(s) por un jurado de ${N} integrante(s), conforme a los criterios y ponderaciones que se detallan.`});
+  B.push({t:'h2',x:'1. Jurado'});
+  B.push({t:'table',head:['N.º','Nombre'],w:[12,88],rows:c.jurados.map((n,i)=>[String(i+1),n||'—'])});
+  B.push({t:'h2',x:'2. Criterios y ponderaciones'});
+  B.push({t:'p',x:`El puntaje final (sobre 100) combina el modelado de negocio, evaluado por la organización con una rúbrica de 100 puntos y ponderado al ${c.pesoModelado}%, y la exposición oral, calculada como el promedio de los jurados sobre 100 puntos y ponderada al ${c.pesoOral}%. Resultados con ${c.decimales} decimales.`});
+  B.push({t:'table',head:['Criterio de la exposición oral','Puntaje máximo'],w:[80,20],al:['l','r'],rows:[...ORAL.map(o=>[o.n,String(o.max)]),['Total','100']]});
+  B.push({t:'p',x:`Regla de desempate: mayor puntaje en viabilidad técnica y comercial, luego en uso pertinente del capital semilla, luego en impacto local; si persiste el empate, decide el jurado y se deja constancia en esta acta. Alerta de revisión por diferencias entre jurados: ${c.alertaPct}%.`});
+  B.push({t:'h2',x:'3. Resultados'});
+  B.push({t:'table',head:['Pos.','Código','Emprendimiento','Emprendedor/a',`Modelado (${c.pesoModelado})`,`Exposición (${c.pesoOral})`,'Final'],w:[7,10,26,23,12,12,10],al:['l','l','l','l','r','r','r'],
+    rows:rk.map(x=>[String(x.pos)+(x.tie?' (empate)':''),x.code,x.p.nombre,x.p.emprendedor,fmt(x.modPts),fmt(x.oralPts),fmt(x.final)])});
+  const ties={};rk.filter(x=>x.tie).forEach(x=>{(ties[x.tieKey]=ties[x.tieKey]||[]).push(x);});
+  Object.values(ties).forEach(g=>B.push({t:'p',x:`Empate en el puesto ${g[0].pos} entre ${g.map(x=>x.code+' '+x.p.nombre).join(' y ')}. Decisión del jurado: ${a.empates[g[0].tieKey]||'(pendiente de registrar)'}`}));
+  B.push({t:'h2',x:'4. Detalle por emprendimiento'});
+  rk.forEach(x=>{
+    B.push({t:'h3',x:`${x.code} · ${x.p.nombre} (${x.p.emprendedor}) — ${x.p.rubro}; ${x.p.estado}${x.p.monto?'; solicitó '+gs(x.p.monto):''}`});
+    B.push({t:'table',head:['Jurado',...ORAL.map((o,i)=>'C'+(i+1)+' /'+o.max),'Total /100'],w:[28,...ORAL.map(()=>9.5),15],al:['l',...ORAL.map(()=>'r'),'r'],
+      rows:[...x.rows.map(r=>[label(r.j),...ORAL.map(o=>String(r.e.scores[o.id])),String(oralTotal(r.e.scores))]),['Promedio',...ORAL.map(o=>fmt(x.critAvg[o.id])),fmt(x.oral100)]]});
+    B.push({t:'p',x:`Modelado de negocio: ${fmt(x.mod100)}/100 → ${fmt(x.modPts)} pts. Exposición: ${fmt(x.oral100)}/100 → ${fmt(x.oralPts)} pts. Puntaje final: ${fmt(x.final)}.`});
+    if(x.alert||x.alertCrit.length)B.push({t:'p',x:`Se registró alerta de diferencia entre jurados (${x.alert?'totales con '+fmt(x.spread,0)+' puntos de diferencia':'diferencias por criterio'}); las notas no fueron modificadas.`});
+    const obs=x.rows.filter(r=>r.e.obs&&r.e.obs.trim());
+    obs.forEach(r=>B.push({t:'p',x:`Observación de ${label(r.j)}: ${r.e.obs.trim().replace(/\s*\n\s*/g,' ')}`}));
+  });
+  if(a.obs&&a.obs.trim()){B.push({t:'h2',x:'5. Observaciones generales'});B.push({t:'p',x:a.obs.trim().replace(/\s*\n\s*/g,' ')});}
+  B.push({t:'h2',x:(a.obs&&a.obs.trim()?'6':'5')+'. Registro de confirmaciones'});
+  B.push({t:'table',head:['Código','Jurado','Confirmada el','Ficha evaluada'],w:[12,40,28,20],rows:A.proposals.flatMap(p=>A.cfg.jurados.map((_,j)=>{const e=(A.evals[j]||{})[p.codigo];return[p.codigo,label(j),e&&e.confirmadaEn?fmtDT(e.confirmadaEn):'—',e?(e.ver===propVer(p)?'versión vigente':'versión anterior'):'—'];}))});
+  B.push({t:'sign',x:[...c.jurados.map((n,i)=>(n||'Jurado '+(i+1))+' — Jurado '+(i+1)),'Organización del concurso']});
+  B.push({t:'foot',x:`Documento generado el ${fmtDT(nowIso())}. Identificador del concurso: ${A.id}.`});
+  return B;
+}
+function actaHTML(B){
+  return B.map(b=>{
+    switch(b.t){
+      case 'title':return `<h1>${esc(b.x)}</h1>`;
+      case 'sub':return `<div class="sub">${esc(b.x)}</div>`;
+      case 'h2':return `<h2>${esc(b.x)}</h2>`;
+      case 'h3':return `<h3>${esc(b.x)}</h3>`;
+      case 'p':return `<p>${esc(b.x)}</p>`;
+      case 'foot':return `<p class="foot">${esc(b.x)}</p>`;
+      case 'sign':return `<div class="sign">${b.x.map(n=>`<div>${esc(n)}</div>`).join('')}</div>`;
+      case 'table':return `<table><thead><tr>${b.head.map((h,i)=>`<th style="text-align:${(b.al&&b.al[i]==='r')?'right':'left'}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(r=>`<tr>${r.map((c,i)=>`<td style="text-align:${(b.al&&b.al[i]==='r')?'right':'left'}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    }
+    return '';
+  }).join('');
+}
+
+/* ---------- ZIP mínimo (sin compresión) para generar .xlsx y .docx ---------- */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],central=[];let off=0;
+  const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255];
+  files.forEach(f=>{
+    const name=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data);
+    const lh=new Uint8Array([0x50,0x4b,3,4,...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)]);
+    parts.push(lh,name,data);
+    central.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+    off+=lh.length+name.length+data.length;
+  });
+  const cdSize=central.reduce((s,x)=>s+x.length,0);
+  const end=new Uint8Array([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdSize),...u32(off),...u16(0)]);
+  return new Blob([...parts,...central,end]);
+}
+const xe=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+
+/* ---------- Excel (.xlsx) ---------- */
+function colName(i){let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+function sheetXml(rows,widths){
+  const cols=widths?`<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:'';
+  const body=rows.map((r,ri)=>`<row r="${ri+1}">${r.map((c,ci)=>{
+    if(c==null||c==='')return '';
+    const ref=colName(ci)+(ri+1);let v=c,s=0;
+    if(typeof c==='object'){v=c.v;s=c.s||0;}
+    if(typeof v==='number'&&isFinite(v))return `<c r="${ref}" s="${s}"><v>${v}</v></c>`;
+    return `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+  }).join('')}</row>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols}<sheetData>${body}</sheetData></worksheet>`;
+}
+function buildXlsx(sheets){
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="0.00"/></numFmts>
+<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1B5E46"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs>
+</styleSheet>`;
+  const files=[
+    {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+    {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xe(s.name.replace(/[\\/?*\[\]:]/g,' ').slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml',data:styles},
+    ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sheetXml(s.rows,s.widths)}))
+  ];
+  return makeZip(files);
+}
+function excelSheets(){
+  const rk=ranking(),d=A.cfg.decimales,H=t=>({v:t,s:2}),N=v=>({v:round(v,d),s:3}),NB=v=>({v:round(v,d),s:4}),B_=t=>({v:t,s:1});
+  const s1=[[B_(A.cfg.nombre)],[B_('Resultados finales'),'',fmtFecha(A.acta.fecha)],[],
+    [H('Posición'),H('Código'),H('Emprendimiento'),H('Emprendedor/a'),H('Modelado /100'),H(`Modelado ponderado (${A.cfg.pesoModelado})`),H('Exposición /100'),H(`Exposición ponderada (${A.cfg.pesoOral})`),H('Puntaje final'),H('Empate')],
+    ...rk.map(c=>[c.pos,c.code,c.p.nombre,c.p.emprendedor,N(c.mod100),N(c.modPts),N(c.oral100),N(c.oralPts),NB(c.final),c.tie?'Sí – decide el jurado en acta':''])];
+  const s2=[[H('Código'),H('Emprendimiento'),H('Jurado'),H('Nombre'),...ORAL.map(o=>H(o.n+' /'+o.max)),H('Total /100'),H('Confirmada el'),H('Ficha evaluada'),H('Observaciones')]];
+  A.proposals.forEach(p=>A.cfg.jurados.forEach((n,j)=>{const e=(A.evals[j]||{})[p.codigo];if(!e)return;
+    s2.push([p.codigo,p.nombre,'Jurado '+(j+1),n,...ORAL.map(o=>e.scores[o.id]),oralTotal(e.scores),e.confirmadaEn?fmtDT(e.confirmadaEn):'',e.ver===propVer(p)?'vigente':'anterior',e.obs||'']);}));
+  const s3=[[H('Código'),H('Emprendimiento'),...MOD.map(m=>H(m.n+' /'+m.max)),H('Total /100'),H('Notas')]];
+  A.proposals.forEach(p=>{const m=A.modelado[p.codigo];s3.push([p.codigo,p.nombre,...MOD.map(c=>m&&m.scores?m.scores[c.id]:''),modTotal(m)==null?'':modTotal(m),(m&&m.notas)||'']);});
+  const s4=[[H('Código'),H('Nombre'),H('Emprendedor/a'),H('Rubro'),H('Estado'),H('Comunidad'),H('Monto solicitado (Gs.)'),H('Modelado / Canvas'),H('Propuesta de capital'),H('Resumen')],
+    ...A.proposals.map(p=>[p.codigo,p.nombre,p.emprendedor,p.rubro,p.estado,p.comunidad,p.monto===''?'':Number(p.monto),p.docCanvas?'Sí':'No',p.docPropuesta?'Sí':'No',p.resumen||''])];
+  return[{name:'Ranking',rows:s1,widths:[10,10,30,26,14,22,14,22,14,28]},{name:'Detalle por jurado',rows:s2,widths:[10,28,10,24,...ORAL.map(()=>16),11,18,12,40]},{name:'Modelado',rows:s3,widths:[10,28,...MOD.map(()=>15),11,30]},{name:'Emprendimientos',rows:s4,widths:[10,28,26,20,28,22,18,16,18,40]}];
+}
+
+/* ---------- Word (.docx) ---------- */
+function buildDocx(B){
+  const W=9638;
+  const run=(t,o={})=>`<w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.color?`<w:color w:val="${o.color}"/>`:''}<w:sz w:val="${(o.sz||11)*2}"/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+  const para=(inner,o={})=>`<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}<w:spacing w:before="${o.b4==null?60:o.b4}" w:after="${o.af==null?60:o.af}"/>${o.bd?'<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="999999"/></w:pBdr>':''}${o.al?`<w:jc w:val="${o.al}"/>`:''}</w:pPr>${inner}</w:p>`;
+  const cell=(t,w,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}</w:tcPr>${para(run(t,{b:o.b,sz:o.sz||9}),{al:o.al,b4:30,af:30})}</w:tc>`;
+  const table=b=>{
+    const tot=sum(b.w);const ws=b.w.map(x=>Math.round(x/tot*W));
+    const bd=['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="888888"/>`).join('');
+    const head=`<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>${b.head.map((h,i)=>cell(h,ws[i],{b:1,fill:'E4EBE7',al:(b.al&&b.al[i]==='r')?'right':'left'})).join('')}</w:tr>`;
+    const rows=b.rows.map(r=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${r.map((c,i)=>cell(c,ws[i],{al:(b.al&&b.al[i]==='r')?'right':'left'})).join('')}</w:tr>`).join('');
+    return `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(x=>`<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>${head}${rows}</w:tbl>${para('',{b4:0,af:60})}`;
+  };
+  const body=B.map(b=>{
+    switch(b.t){
+      case 'title':return para(run(b.x,{b:1,sz:15}),{al:'center',af:40});
+      case 'sub':return para(run(b.x,{sz:13}),{al:'center',af:200});
+      case 'h2':return para(run(b.x,{b:1,sz:12}),{keep:1,b4:280,af:100,bd:1});
+      case 'h3':return para(run(b.x,{b:1,sz:11}),{keep:1,b4:200,af:80});
+      case 'p':return para(run(b.x,{sz:11}));
+      case 'foot':return para(run(b.x,{sz:8,color:'666666'}),{b4:300});
+      case 'table':return table(b);
+      case 'sign':{
+        const names=b.x;let out='';
+        for(let i=0;i<names.length;i+=2){
+          const a=names[i],c=names[i+1];
+          const sc=(t)=>`<w:tc><w:tcPr><w:tcW w:w="${Math.round(W/2)}" w:type="dxa"/>${t?'<w:tcBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="111111"/></w:tcBorders>':''}</w:tcPr>${para(t?run(t,{sz:10}):'',{al:'center',b4:t?40:700,af:0})}</w:tc>`;
+          out+=`<w:tr><w:trPr><w:cantSplit/></w:trPr>${sc(a)}${sc(c||'')}</w:tr>`;
+        }
+        return `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="200" w:type="dxa"/><w:right w:w="200" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${Math.round(W/2)}"/><w:gridCol w:w="${Math.round(W/2)}"/></w:tblGrid>${out}</w:tbl>`;
+      }
+    }
+    return '';
+  }).join('');
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Georgia" w:hAnsi="Georgia" w:cs="Georgia"/><w:sz w:val="22"/><w:lang w:val="es-PY"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`;
+  return makeZip([
+    {name:'[Content_Types].xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`},
+    {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`},
+    {name:'word/_rels/document.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'word/styles.xml',data:styles},
+    {name:'word/document.xml',data:doc}
+  ]);
+}
+
+/* ============================================================
+   JURADO
+   ============================================================ */
+function judgeView(){
+  if(UI.confirm==='replace-pkg'&&UI.pendingPkg)return `<div class="card stack"><h2>Hay datos de otro concurso</h2><p>Este dispositivo tiene evaluaciones de un concurso anterior. Si cargás el paquete nuevo, se borran.</p><div class="row"><button class="btn danger" data-act="replace-pkg">Reemplazar</button><button class="btn" data-act="cancel-replace">Conservar lo actual</button></div></div>`;
+  if(!J||!J.pkg)return judgeImport();
+  if(J.me==null)return judgeWho();
+  if(UI.openCode&&J.pkg.proposals.find(p=>p.codigo===UI.openCode))return judgeForm();
+  return judgePanel();
+}
+function judgeImport(){
+  return `<div class="card stack"><h2>Recibir los emprendimientos</h2>
+  <p class="muted small">La organización te envía un enlace, un archivo o un código. Usá cualquiera de los tres.</p>
+  <label class="btn primary" style="cursor:pointer;align-self:flex-start">Elegir archivo del paquete<input type="file" accept=".json,application/json" data-pkgfile class="hidden"></label>
+  <label class="f">O pegá el código<textarea id="pkgcode" placeholder="Pegá aquí el código del paquete"></textarea></label>
+  <button class="btn" data-act="pkg-load" style="align-self:flex-start">Cargar código</button></div>`;
+}
+function judgeWho(){
+  const btns=J.pkg.jurados.map((n,i)=>`<button class="pitem" data-act="who" data-i="${i}"><span><b>Jurado ${i+1}</b> · ${esc(n)}</span><span class="chip">Soy yo</span></button>`).join('');
+  return `<div class="stack"><div><h2>¿Quién sos?</h2><p class="muted small">Elegí tu nombre. Esta elección queda fija en este dispositivo.</p></div><div class="plist">${btns}</div></div>`;
+}
+function jEval(code){return J.evals[code]||(J.evals[code]={scores:{},obs:'',confirmada:false});}
+function judgePanel(){
+  const items=J.pkg.proposals.map(p=>{
+    const e=J.evals[p.codigo];let st='<span class="chip">Sin evaluar</span>';
+    if(e&&e.confirmada)st='<span class="chip ok">Confirmada</span>';
+    else if(e){const n=ORAL.filter(o=>Number.isInteger(e.scores[o.id])).length;if(n)st=`<span class="chip warn">Borrador ${n}/${ORAL.length}</span>`;}
+    return `<button class="pitem" data-act="open" data-code="${esc(p.codigo)}"><span><span class="code">${esc(p.codigo)}</span> · ${esc(p.nombre)}<br><span class="muted small">${esc(p.emprendedor)} · ${esc(p.rubro)}</span></span>${st}</button>`;
+  }).join('');
+  const conf=Object.values(J.evals).filter(e=>e.confirmada).length;
+  const deliver=`<div class="card stack"><h3>Entregar mis evaluaciones</h3><p class="muted small">${conf} de ${J.pkg.proposals.length} confirmada(s). Solo se entregan las confirmadas. Podés entregar de nuevo más tarde con las que falten.</p>
+  <div class="row"><button class="btn primary" data-act="j-file" ${conf?'':'disabled'}>Descargar mi archivo</button><button class="btn" data-act="j-code" ${conf?'':'disabled'}>Copiar código de entrega</button></div>
+  <p class="muted small">Enviá el archivo o el código a la organización (por ejemplo, por WhatsApp).</p></div>`;
+  return `<div class="stack"><div><h2>${esc(label(J.me))}</h2><p class="muted small">Elegí el emprendimiento que está exponiendo. Solo vos ves tus notas.</p></div><div class="plist">${items}</div>${deliver}
+  ${UI.confirm==='jwipe'?`<div class="notice warn row"><b class="small">Se borran tus evaluaciones de este dispositivo.</b><button class="btn danger sm" data-act="j-wipe">Sí, borrar</button><button class="btn sm" data-act="cancel-confirm">No</button></div>`:`<button class="btn sm" data-act="ask-jwipe" style="align-self:flex-start">Borrar mis datos de este dispositivo</button>`}</div>`;
+}
+function judgeForm(){
+  const code=UI.openCode,p=J.pkg.proposals.find(x=>x.codigo===code),d=jEval(code);
+  const locked=!!d.confirmada;const filled=ORAL.filter(c=>Number.isInteger(d.scores[c.id])).length;
+  const info=[['Emprendedor/a',p.emprendedor],['Rubro',p.rubro],['Estado',p.estado],['Comunidad',p.comunidad],['Monto solicitado',p.monto?gs(p.monto):'']].filter(x=>x[1]).map(x=>`<div><span class="muted small">${x[0]}</span><br>${esc(x[1])}</div>`).join('');
+  const reopen=locked&&J.pkg.claveH?(UI.reopenFor===code?`<div class="row"><input type="text" id="reopenkey" placeholder="Clave de reapertura" style="max-width:220px"><button class="btn sm primary" data-act="do-reopen">Reabrir</button><button class="btn sm" data-act="cancel-reopen">Cancelar</button></div>`:`<button class="btn sm" data-act="ask-reopen-j" style="align-self:flex-start">Reabrir con clave de la organización</button>`):'';
+  return `<div class="stack"><button class="btn sm" data-act="back" style="align-self:flex-start">← Emprendimientos</button>
+  <div class="card stack"><div><span class="muted small">${esc(code)}</span><h2>${esc(p.nombre)}</h2></div><div class="grid2">${info}</div>
+  <p class="small"><span class="muted">Documentación:</span> Canvas ${p.docCanvas?'presentado':'no presentado'} · Propuesta de capital ${p.docPropuesta?'presentada':'no presentada'}</p>
+  ${p.resumen?`<div class="leveltxt" style="white-space:pre-wrap">${esc(p.resumen)}</div>`:''}</div>
+  <div class="sticky-total"><div class="row between"><div><div class="muted small">Tu total</div><div class="total-big" id="jtotal">${oralTotal(d.scores)}<span class="muted" style="font-size:1rem"> / 100</span></div></div><div class="small muted" id="jfilled" style="text-align:right">${filled} de ${ORAL.length} criterios</div></div></div>
+  ${locked?`<div class="notice ok">Evaluación confirmada${d.confirmadaEn?' el '+esc(fmtDT(d.confirmadaEn)):''}. Ya no se puede modificar.</div>${reopen}`:''}
+  <div class="card">${ORAL.map(c=>critBlock(c,d.scores[c.id],locked)).join('')}</div>
+  <label class="f">Observaciones<textarea data-field="obs" ${locked?'disabled':''}>${esc(d.obs||'')}</textarea></label>
+  ${locked?'':confirmBlock(filled)}</div>`;
+}
+function critBlock(c,val,locked){
+  const set=Number.isInteger(val);
+  const lv=c.lv.map(l=>`<button class="lvl" type="button" data-act="lvl" data-id="${c.id}" data-val="${l[0]}" aria-pressed="${set&&val===l[0]}" ${locked?'disabled':''}><b>${l[0]}</b>${esc(l[1])}</button>`).join('');
+  return `<div class="crit" data-crit="${c.id}"><div class="row between"><h3>${esc(c.n)}</h3><span class="muted small">máx. ${c.max}</span></div><div class="levels">${lv}</div>
+  <div class="stepper"><button type="button" data-act="step" data-id="${c.id}" data-d="-1" aria-label="Restar 1" ${locked?'disabled':''}>−</button>
+  <input type="number" inputmode="numeric" min="0" max="${c.max}" step="1" value="${set?val:''}" placeholder="–" data-sc="oral" data-id="${c.id}" aria-label="Puntaje de ${esc(c.n)}" ${locked?'disabled':''}>
+  <button type="button" data-act="step" data-id="${c.id}" data-d="1" aria-label="Sumar 1" ${locked?'disabled':''}>+</button></div>
+  <div class="leveltxt" data-lvtxt="${c.id}">${levelText(c,val)}</div></div>`;
+}
+function levelText(c,val){
+  if(!Number.isInteger(val))return 'Elegí un nivel o escribí el puntaje.';
+  let idx=0;c.lv.forEach((l,i)=>{if(val>=l[0])idx=i;});const l=c.lv[idx],exact=val===l[0];
+  return exact?`<b>${esc(l[1])}:</b> ${esc(l[2])}`:`<b>Entre ${esc(l[1])} y ${c.lv[idx+1]?esc(c.lv[idx+1][1]):'el máximo'}</b>`;
+}
+function confirmBlock(filled){
+  const ready=filled===ORAL.length;
+  if(UI.confirm==='eval')return `<div class="notice warn stack"><p><b>Al confirmar, tus notas de este emprendimiento quedan bloqueadas.</b> ¿Confirmás?</p><div class="row"><button class="btn primary" data-act="confirm-eval">Sí, confirmar</button><button class="btn" data-act="cancel-confirm">Seguir editando</button></div></div>`;
+  return `<button class="btn primary" data-act="ask-confirm" ${ready?'':'disabled'}>Confirmar evaluación</button><p class="small muted ${ready?'hidden':''}" id="jhelp">Completá los ${ORAL.length} criterios para poder confirmar.</p>`;
+}
+function updJTotals(){
+  const d=jEval(UI.openCode);const filled=ORAL.filter(c=>Number.isInteger(d.scores[c.id])).length;
+  const t=$('#jtotal');if(t)t.firstChild.nodeValue=oralTotal(d.scores);const f=$('#jfilled');if(f)f.textContent=filled+' de '+ORAL.length+' criterios';
+  const cb=document.querySelector('[data-act=ask-confirm]');if(cb)cb.disabled=filled!==ORAL.length;
+  const h=$('#jhelp');if(h)h.classList.toggle('hidden',filled===ORAL.length);
+}
+function setScore(id,val){
+  const c=ORAL.find(x=>x.id===id),d=jEval(UI.openCode);if(d.confirmada)return;
+  if(val==null||isNaN(val))delete d.scores[id];else d.scores[id]=Math.max(0,Math.min(c.max,Math.round(val)));
+  saveJ();
+}
+async function evalPayload(){
+  const evals={};Object.entries(J.evals).forEach(([code,e])=>{if(e.confirmada){const p=J.pkg.proposals.find(x=>x.codigo===code);evals[code]={scores:e.scores,obs:e.obs||'',confirmada:true,confirmadaEn:e.confirmadaEn,ver:e.ver||(p&&p.ver)};}});
+  return{tipo:'cc-evaluacion',v:1,pkg:J.pkg.id,juez:J.me,nombre:J.pkg.jurados[J.me],evals,ts:nowIso()};
+}
+
+/* ============================================================
+   EVENTOS
+   ============================================================ */
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act,code=b.dataset.code;
+  try{
+  switch(act){
+    case 'role':role=b.dataset.role;lsSet(LS_ROLE,role);UI.tab='concurso';render();break;
+    case 'switch-role':role=null;lsDel(LS_ROLE);UI.openCode=null;render();break;
+    case 'tab':UI.tab=b.dataset.tab;UI.propEdit=null;UI.modEdit=null;UI.confirm=null;render();break;
+    case 'cancel-confirm':UI.confirm=null;render();break;
+    /* concurso */
+    case 'add-jurado':if(A.cfg.jurados.length<12){A.cfg.jurados.push('');saveA();render();}break;
+    case 'del-jurado':A.cfg.jurados.splice(Number(b.dataset.i),1);A.evals={};saveA();render();toast('Se quitó el jurado. Las evaluaciones importadas se descartaron: volvé a enviar el paquete.');break;
+    case 'backup':downloadBlob('carmen-crece-respaldo-'+todayStr()+'.json',new Blob([JSON.stringify(A)],{type:'application/json'}));break;
+    case 'ask-reset':UI.confirm='reset';render();break;
+    case 'reset':A=newAdmin();saveA();UI.confirm=null;UI.tab='concurso';UI.detail=null;UI.pendingImports=[];render();toast('Concurso reiniciado.');break;
+    /* emprendimientos */
+    case 'new-prop':UI.propEdit='new';render();break;
+    case 'edit-prop':UI.propEdit=code;render();break;
+    case 'cancel-prop':UI.propEdit=null;render();break;
+    case 'save-prop':saveProposal(code,!!b.dataset.again);break;
+    case 'edit-mod':{const m=A.modelado[code];UI.modEdit=code;UI.modDraft={scores:{...((m&&m.scores)||{})},notas:(m&&m.notas)||''};render();break;}
+    case 'cancel-mod':UI.modEdit=null;UI.modDraft=null;render();break;
+    case 'save-mod':{
+      if(!modComplete(UI.modDraft)){toast('Completá los 8 criterios del modelado.','bad');return;}
+      A.modelado[code]={scores:{...UI.modDraft.scores},notas:UI.modDraft.notas||'',ts:nowIso()};saveA();UI.modEdit=null;UI.modDraft=null;render();toast('Puntaje del modelado guardado.');break;}
+    case 'ask-del':UI.confirm='del:'+code;render();break;
+    case 'del-prop':A.proposals=A.proposals.filter(p=>p.codigo!==code);delete A.modelado[code];Object.values(A.evals).forEach(e=>delete e[code]);saveA();UI.confirm=null;render();break;
+    /* envío / recepción */
+    case 'pkg-file':{const pkg=await buildPackage();downloadBlob('carmen-crece-paquete-jurados.json',new Blob([JSON.stringify(pkg)],{type:'application/json'}));break;}
+    case 'pkg-code':toast(await copyText(await encodePayload(await buildPackage()))?'Código copiado. Pegalo en un mensaje a los jurados.':'No se pudo copiar.','');break;
+    case 'pkg-link':toast(await copyText(location.href.split('#')[0]+'#p='+await encodePayload(await buildPackage()))?'Enlace copiado.':'No se pudo copiar.','');break;
+    case 'imp-code':{const v=($('#impcode')||{}).value||'';if(!v.trim()){toast('Pegá un código primero.','bad');return;}await queueImport(v,'Código pegado');render();break;}
+    case 'imp-drop':UI.pendingImports.splice(Number(b.dataset.k),1);render();break;
+    case 'imp-accept':{
+      const it=UI.pendingImports[Number(b.dataset.k)];if(!it||it.error)return;
+      A.evals[it.j]=A.evals[it.j]||{};it.codes.forEach(c=>{A.evals[it.j][c]=it.evals[c];});
+      A.imports.push({j:it.j,n:it.codes.length,replaces:it.replaces,ts:nowIso()});saveA();
+      UI.pendingImports.splice(Number(b.dataset.k),1);render();toast('Evaluaciones de '+label(it.j)+' importadas.');break;}
+    /* resultados */
+    case 'detail':UI.detail=code;render();break;
+    case 'detail-close':UI.detail=null;render();break;
+    case 'ask-close':UI.confirm='close';render();break;
+    case 'close-all':A.cerrado=true;saveA();UI.confirm=null;render();break;
+    case 'ask-reopen':UI.confirm='reopen';render();break;
+    case 'reopen':A.cerrado=false;saveA();UI.confirm=null;render();break;
+    case 'project':UI.projecting=true;render();break;
+    case 'project-close':UI.projecting=false;render();break;
+    /* acta */
+    case 'dl-docx':downloadBlob('acta-carmen-crece.docx',buildDocx(actaModel()));break;
+    case 'dl-xlsx':downloadBlob('resultados-carmen-crece.xlsx',buildXlsx(excelSheets()));break;
+    case 'dl-pdf':window.print();break;
+    /* jurado */
+    case 'pkg-load':{const v=($('#pkgcode')||{}).value||'';try{const pkg=await parseAny(v);if(pkg.tipo!=='cc-paquete')throw new Error('Ese código no es un paquete del concurso.');await acceptPackage(pkg,true);render();}catch(e){toast(e.message||'No se pudo leer el código.','bad');}break;}
+    case 'replace-pkg':J={pkg:UI.pendingPkg,me:null,evals:{}};saveJ();UI.pendingPkg=null;UI.confirm=null;render();break;
+    case 'cancel-replace':UI.pendingPkg=null;UI.confirm=null;render();break;
+    case 'who':J.me=Number(b.dataset.i);saveJ();render();break;
+    case 'open':UI.openCode=code;UI.confirm=null;UI.reopenFor=null;render();window.scrollTo(0,0);break;
+    case 'back':UI.openCode=null;UI.confirm=null;render();break;
+    case 'lvl':setScore(b.dataset.id,Number(b.dataset.val));render();break;
+    case 'step':{const d=jEval(UI.openCode),cur=Number.isInteger(d.scores[b.dataset.id])?d.scores[b.dataset.id]:null;setScore(b.dataset.id,cur==null?(b.dataset.d==='1'?1:0):cur+Number(b.dataset.d));render();break;}
+    case 'ask-confirm':UI.confirm='eval';render();break;
+    case 'confirm-eval':{const d=jEval(UI.openCode);if(!oralComplete(d.scores)){toast('Faltan criterios por completar.','bad');return;}
+      const p=J.pkg.proposals.find(x=>x.codigo===UI.openCode);d.confirmada=true;d.confirmadaEn=nowIso();d.ver=p&&p.ver;saveJ();UI.confirm=null;render();break;}
+    case 'ask-reopen-j':UI.reopenFor=UI.openCode;render();break;
+    case 'cancel-reopen':UI.reopenFor=null;render();break;
+    case 'do-reopen':{const k=($('#reopenkey')||{}).value||'';if(h53(k)!==J.pkg.claveH){toast('La clave no es correcta.','bad');return;}
+      jEval(UI.openCode).confirmada=false;saveJ();UI.reopenFor=null;render();toast('Evaluación reabierta. Recordá volver a confirmarla y entregarla.');break;}
+    case 'j-file':{const o=await evalPayload();downloadBlob('evaluacion-'+slug(J.pkg.jurados[J.me]||('jurado-'+(J.me+1)))+'.json',new Blob([JSON.stringify(o)],{type:'application/json'}));break;}
+    case 'j-code':toast(await copyText(await encodePayload(await evalPayload()))?'Código copiado. Pegalo en un mensaje a la organización.':'No se pudo copiar.','');break;
+    case 'ask-jwipe':UI.confirm='jwipe';render();break;
+    case 'j-wipe':J=null;lsDel(LS_J);UI.confirm=null;UI.openCode=null;render();break;
+  }
+  }catch(e){console.error(e);toast('Ocurrió un error: '+(e.message||e),'bad');}
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target,ds=t.dataset||{};
+  if(ds.sc==='oral'){
+    const c=ORAL.find(x=>x.id===ds.id);if(!c||!UI.openCode)return;
+    let v=t.value===''?null:parseInt(t.value,10);
+    if(v!=null&&!isNaN(v)){if(v>c.max){v=c.max;t.value=v;}if(v<0){v=0;t.value=0;}}
+    setScore(c.id,v);const d=jEval(UI.openCode);
+    const el=document.querySelector('[data-lvtxt="'+c.id+'"]');if(el)el.innerHTML=levelText(c,d.scores[c.id]);
+    document.querySelectorAll('[data-crit="'+c.id+'"] .lvl').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.val)===d.scores[c.id])));
+    updJTotals();
+  }else if(ds.sc==='mod'){
+    const c=MOD.find(x=>x.id===ds.id);if(!c||!UI.modDraft)return;
+    let v=t.value===''?null:parseInt(t.value,10);
+    if(v!=null&&!isNaN(v)){if(v>c.max){v=c.max;t.value=v;}if(v<0){v=0;t.value=0;}}
+    if(v==null||isNaN(v))delete UI.modDraft.scores[c.id];else UI.modDraft.scores[c.id]=v;
+    const el=$('#mtotal');if(el)el.firstChild.nodeValue=sum(MOD.map(x=>Number(UI.modDraft.scores[x.id])||0));
+  }else if(ds.field==='obs'&&UI.openCode&&J){jEval(UI.openCode).obs=t.value;saveJ();}
+  else if(ds.field==='modnotas'&&UI.modDraft){UI.modDraft.notas=t.value;}
+  else if(ds.jn!=null&&A){A.cfg.jurados[Number(ds.jn)]=t.value;saveA();}
+  else if(ds.cfg&&A){
+    const k=ds.cfg;
+    if(k==='nombre'||k==='clave')A.cfg[k]=t.value;
+    else{const n=parseFloat(t.value);if(!isNaN(n))A.cfg[k]=(k==='decimales')?Math.max(0,Math.min(4,Math.round(n))):n;}
+    saveA();
+  }else if(ds.acta&&A){A.acta[ds.acta]=t.value;saveA();}
+  else if(ds.actaTie&&A){A.acta.empates[ds.actaTie]=t.value;saveA();}
+});
+document.addEventListener('change',async ev=>{
+  const t=ev.target,ds=t.dataset||{};
+  if(ds.cfg==='pesoModelado'||ds.cfg==='pesoOral'||ds.cfg==='decimales'){render();}
+  if(ds.acta==='fecha'||ds.acta==='hora'){const d=$('#actadoc');if(d)d.innerHTML=actaHTML(actaModel());}
+  if(ds.import!==undefined){
+    for(const f of t.files){await queueImport(await f.text(),f.name);}
+    t.value='';render();
+  }
+  if(ds.pkgfile!==undefined&&t.files[0]){
+    try{const pkg=JSON.parse(await t.files[0].text());if(pkg.tipo!=='cc-paquete')throw new Error('Ese archivo no es un paquete del concurso.');await acceptPackage(pkg,true);render();}
+    catch(e){toast(e.message||'No se pudo leer el archivo.','bad');}
+  }
+  if(ds.restore!==undefined&&t.files[0]){
+    try{const o=JSON.parse(await t.files[0].text());if(!o||!o.cfg||!Array.isArray(o.proposals))throw new Error('El archivo no es un respaldo válido.');A=o;saveA();render();toast('Respaldo restaurado.');}
+    catch(e){toast(e.message||'No se pudo restaurar.','bad');}
+  }
+});
+document.addEventListener('focusout',ev=>{
+  const ds=ev.target.dataset||{};
+  if((ds.acta||ds.actaTie)&&A){const d=$('#actadoc');if(d)d.innerHTML=actaHTML(actaModel());}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&UI.projecting){UI.projecting=false;render();}});
+
+function saveProposal(code,again){
+  const isNew=code==='new';
+  const g=n=>{const el=document.querySelector('[name="'+n+'"]');return el?(el.type==='checkbox'?el.checked:el.value.trim()):'';};
+  const miss=[['nombre','el nombre'],['emprendedor','el emprendedor o equipo'],['rubro','el rubro']].filter(x=>!g(x[0]));
+  if(miss.length){toast('Falta completar '+miss.map(x=>x[1]).join(', ')+'.','bad');return;}
+  const monto=parseInt(String(g('monto')).replace(/\D/g,''),10);
+  if(!monto||monto<=0){toast('Ingresá el monto solicitado en guaraníes.','bad');return;}
+  const dupe=A.proposals.find(p=>p.nombre.toLowerCase()===g('nombre').toLowerCase()&&(isNew||p.codigo!==code));
+  if(dupe){toast('Ya existe "'+dupe.nombre+'" con el código '+dupe.codigo+'.','bad');return;}
+  const f={nombre:g('nombre'),emprendedor:g('emprendedor'),rubro:g('rubro'),estado:g('estado'),comunidad:g('comunidad'),monto,docCanvas:g('docCanvas'),docPropuesta:g('docPropuesta'),resumen:g('resumen')};
+  if(isNew)A.proposals.push({codigo:nextCode(),...f,creado:nowIso()});
+  else Object.assign(propByCode(code),f);
+  saveA();UI.propEdit=again?'new':null;render();toast(isNew?'Emprendimiento cargado.':'Cambios guardados.');
+}
+boot();
+</script>
+</body>
+</html>
